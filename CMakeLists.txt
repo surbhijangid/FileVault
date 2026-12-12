@@ -12,6 +12,8 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 add_library(FileVaultCore
     src/core/FileMetadata.cpp
     src/indexing/FileScanner.cpp
+    src/indexing/InvertedIndex.cpp
+    src/core/FileVaultEngine.cpp
 )
 
 target_include_directories(FileVaultCore PUBLIC
@@ -43,6 +45,8 @@ if(BUILD_TESTING)
     add_executable(FileVaultTests
         tests/core/FileMetadataTests.cpp
         tests/indexing/FileScannerTests.cpp
+        tests/indexing/InvertedIndexTests.cpp
+        tests/core/FileVaultEngineTests.cpp
     )
 
     target_link_libraries(FileVaultTests
