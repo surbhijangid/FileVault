@@ -2,39 +2,72 @@
 #include <filesystem>
 #include <exception>
 
-#include "indexing/FileScanner.h"
+
+#include "core/FileVaultEngine.h"
+
+#include <iostream>
+#include <string>
 
 using namespace std;
 
-int main(int argc, char* argv[]) {
+int main()
+{
+    FileVaultEngine engine;
 
-    if (argc < 2) {
-        cout << "Usage: FileVault <directory_path>\n";
-        return 1;
-    }
+    cout << "===== FileVault Search Engine =====\n\n";
 
-    try {
-        filesystem::path directoryPath = argv[1];
+    // Get directory from user
+    string directory;
 
-        FileScanner scanner;
+    cout << "Enter directory to index: ";
+    getline(cin, directory);
 
-        vector<FileMetadata> files =
-            scanner.scanDirectory(directoryPath);
+    try
+    {
+        cout << "\nScanning directory...\n";
 
-        cout << "\nFiles discovered: " << files.size() << "\n\n";
+        engine.indexDirectory(directory);
 
-        for (const auto& file : files) {
-            cout << "Name: " << file.getFileName() << '\n';
-            cout << "Path: " << file.getFilePath().string() << '\n';
-            cout << "Extension: " << file.getExtension() << '\n';
-            cout << "Size: " << file.getFileSize() << " bytes\n";
-            cout << "-----------------------------\n";
+        cout << "Indexing completed!\n";
+
+        // Search loop
+        while (true)
+        {
+            string word;
+
+            cout << "\nEnter word to search (type exit to quit): ";
+            getline(cin, word);
+
+            if (word == "exit")
+                break;
+
+            auto results = engine.search(word);
+
+            cout << "\nSearch Results:\n";
+
+            if (results.empty())
+            {
+                cout << "No matching files found.\n";
+                continue;
+            }
+
+            for (const auto& file : results)
+            {
+                cout << "- " << file.getFileName()
+                    << " (" << file.getFilePath().string()
+                    << ")\n";
+            }
+
+            cout << "\nTotal results: " << results.size() << '\n';
         }
     }
-    catch (const exception& e) {
-        cerr << "Error: " << e.what() << '\n';
+    catch (const exception& ex)
+    {
+        cerr << "Error: " << ex.what() << '\n';
         return 1;
     }
+
+    cout << "\nExiting FileVault. Goodbye!\n";
 
     return 0;
 }
